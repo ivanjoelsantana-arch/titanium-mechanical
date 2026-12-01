@@ -5,3 +5,4 @@ node_modules/
 # reference material and unused stock media (large, not part of the site)
 research/
 site-kit/stock/
+.vercel
