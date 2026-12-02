@@ -192,7 +192,7 @@ export const page = (c) => {
 <!-- ============ BRANDS ============ -->
 <section class="brands" aria-label="Brands we install and service">
   <div class="brands-lbl">Brands we install, service and stand behind</div>
-  <div class="marq"><div class="marq-track">${[...c.brands, ...c.brands].map((b, i) => `<img src="assets/brands/${b}" alt="${i < c.brands.length ? b.replace(/[-_]/g, ' ').replace(/\.(png|webp|jpg)$/,'').replace(/logo|PNG1/gi,'').trim() : ''}" loading="lazy"${i >= c.brands.length ? ' aria-hidden="true"' : ''}>`).join('')}</div></div>
+  <div class="marq"><div class="marq-track">${[0, 1].map((k) => `<div class="marq-set"${k ? ' aria-hidden="true"' : ''}>${c.brands.map((b) => `<img src="assets/brands/mono/${b}" alt="${k ? '' : b.replace(/[-_]/g, ' ').replace(/\.(png|webp|jpg)$/,'').replace(/logo|PNG1/gi,'').trim()}" decoding="async" draggable="false">`).join('')}</div>`).join('')}</div></div>
 </section>
 
 <!-- ============ OBJECTIONS ============ -->
@@ -313,6 +313,21 @@ export const page = (c) => {
       <img src="assets/van.jpg" alt="A Titanium Mechanical service van parked at the shop" loading="lazy" decoding="async">
       <figcaption class="pin">${ICON.pin}<span><b>Titanium Mechanical</b>${c.address}</span></figcaption>
     </figure>
+  </div>
+  <div class="wrap">
+    <div class="map" data-reveal>
+      <iframe class="map-frame" title="Map showing Titanium Mechanical at ${c.address}" src="https://maps.google.com/maps?q=${encodeURIComponent('Titanium Mechanical, ' + c.address)}&t=m&z=14&ie=UTF8&iwloc=&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" tabindex="-1"></iframe>
+      <button class="map-shield" type="button" aria-label="Interact with the map"><span>Click to explore the map</span></button>
+      <div class="map-card">
+        <div class="map-badge"><i></i>Open 24/7 for emergencies</div>
+        <h3>Come see us in <em>Steinbach.</em></h3>
+        <p>${c.address}</p>
+        <div class="map-acts">
+          <a class="btn btn-red" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent('Titanium Mechanical, ' + c.address)}" target="_blank" rel="noopener">Get directions ${ICON.arrow}</a>
+          <a class="map-call" href="tel:${c.tel}">${ICON.phone}${c.phone}</a>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 

@@ -187,6 +187,14 @@ window.TM_init = function () {
     } else mailto();
   });
 
+  // map: click to interact, so the page scroll is never trapped by the iframe
+  var map = D.querySelector('.map');
+  if (map) {
+    var sh = map.querySelector('.map-shield'), fr = map.querySelector('.map-frame');
+    if (sh) sh.addEventListener('click', function () { map.classList.add('live'); if (fr) { fr.removeAttribute('tabindex'); fr.focus(); } });
+    map.addEventListener('mouseleave', function () { map.classList.remove('live'); });
+  }
+
   // year
   var yr = D.getElementById('yr'); if (yr) yr.textContent = new Date().getFullYear();
 };

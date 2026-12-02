@@ -190,5 +190,5 @@ export default {
     ps: 'If your furnace is making a new noise, cycling on and off, or your bill just jumped, call now. A tune-up today costs far less than an emergency at 2 a.m. in January.',
   },
 
-  brands: ['Daikin_logo_PNG1.png', 'carrier.png', 'payne.png', 'uponor.png', 'life-breath.png', 'broan.png', 'heat-link.png', 'concept.png', 'logo-hrai.webp', 'acc-business.png', 'FinanceIt-Logo.png'],
+  brands: ['Daikin_logo_PNG1.png', 'carrier.png', 'payne.png', 'uponor.png', 'life-breath.png', 'broan.png', 'heat-link.png', 'concept.png', 'logo-hrai.png', 'acc-business.png', 'FinanceIt-Logo.png'],
 };
