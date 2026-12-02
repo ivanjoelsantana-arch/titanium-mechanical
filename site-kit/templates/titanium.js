@@ -105,54 +105,89 @@ window.TM_init = function () {
   }
 
   // ---------- review carousel: auto-rotating, draggable, infinite ----------
+  // Auto-scroll runs as a Web Animation (compositor thread), so it stays smooth
+  // while the page scrolls on tablets. Drag, inertia and buttons scrub its time.
   var car = D.querySelector('.car');
   if (car) {
     var track = car.querySelector('.car-track');
     var orig = [].slice.call(track.children);
     orig.forEach(function (n) { var c = n.cloneNode(true); c.setAttribute('aria-hidden', 'true'); track.appendChild(c); });
-    var x = 0, setW = 1, vel = 0, dragging = false, paused = false, inView = true, moved = 0;
-    var lastX = 0, lastT = 0, tween = null, speed = reduce ? 0 : 0.042; // px per ms
-    function measure() { setW = track.children[orig.length].offsetLeft - track.children[0].offsetLeft || 1; }
-    measure(); addEventListener('resize', measure);
-    if (D.fonts && D.fonts.ready) D.fonts.ready.then(measure);
-    function wrap() { while (x <= -setW) x += setW; while (x > 0) x -= setW; }
-    var prev = performance.now();
-    function tick(now) {
-      var dt = Math.min(now - prev, 64); prev = now;
-      if (!dragging) {
-        if (tween) {
-          var k = Math.min(1, (now - tween.t0) / tween.dur), e = 1 - Math.pow(1 - k, 3);
-          x = tween.from + (tween.to - tween.from) * e; if (k >= 1) tween = null;
-        } else if (Math.abs(vel) > 0.02) { x += vel * dt; vel *= Math.pow(0.94, dt / 16); }
-        else if (!paused && inView) x -= speed * dt;
-      }
-      wrap();
-      track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
-      requestAnimationFrame(tick);
+    var SPEED = 0.042; // px per ms
+    var setW = 1, dur = 1, anim = null, x = 0, useWA = typeof track.animate === 'function';
+    var hovered = false, inView = true, dragging = false, busy = false, moved = 0;
+    var lastX = 0, lastT = 0, vel = 0, raf = 0, tween = null;
+
+    function wrapX(v) { v = v % setW; if (v > 0) v -= setW; return v; }
+    function getX() {
+      if (!anim) return x;
+      var t = anim.currentTime || 0;
+      return -((t % dur) / dur) * setW;
     }
-    requestAnimationFrame(tick);
+    function setX(v) {
+      x = wrapX(v);
+      if (anim) anim.currentTime = (-x / setW) * dur;
+      else track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
+    }
+    function shouldRun() { return !reduce && !hovered && inView && !dragging && !busy && !D.hidden; }
+    function sync() { if (!anim) return; if (shouldRun()) { if (anim.playState !== 'running') anim.play(); } else if (anim.playState === 'running') anim.pause(); }
+    function build() {
+      var keep = setW > 1 ? getX() / setW : 0;
+      setW = track.children[orig.length].offsetLeft - track.children[0].offsetLeft || 1;
+      dur = setW / SPEED;
+      if (useWA) {
+        if (anim) anim.cancel();
+        anim = track.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(' + (-setW) + 'px,0,0)' }], { duration: dur, iterations: Infinity, easing: 'linear' });
+        anim.pause();
+      }
+      setX(keep * setW); sync();
+    }
+    build();
+    var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(build, 150); });
+    if (D.fonts && D.fonts.ready) D.fonts.ready.then(build);
+    D.addEventListener('visibilitychange', sync);
+
+    // inertia and button tweens: scrub the animation, then hand back to auto
+    function loop(now) {
+      raf = 0;
+      var dt = Math.min(now - lastT, 64); lastT = now;
+      if (tween) {
+        var k = Math.min(1, (now - tween.t0) / tween.dur), e = 1 - Math.pow(1 - k, 3);
+        setX(tween.from + (tween.to - tween.from) * e);
+        if (k >= 1) tween = null;
+      } else if (Math.abs(vel) > 0.02) { setX(getX() + vel * dt); vel *= Math.pow(0.94, dt / 16); }
+      else vel = 0;
+      if (tween || vel) raf = requestAnimationFrame(loop);
+      else { busy = false; sync(); }
+    }
+    function kick() { busy = true; sync(); lastT = performance.now(); if (!raf) raf = requestAnimationFrame(loop); }
+
     car.addEventListener('pointerdown', function (e) {
       if (e.button !== 0) return;
-      dragging = true; moved = 0; tween = null; vel = 0; lastX = e.clientX; lastT = performance.now();
+      dragging = true; moved = 0; tween = null; vel = 0; sync();
+      x = getX(); lastX = e.clientX; lastT = performance.now();
       car.classList.add('drag'); try { car.setPointerCapture(e.pointerId); } catch (_) {}
     });
     car.addEventListener('pointermove', function (e) {
       if (!dragging) return;
       var now = performance.now(), dx = e.clientX - lastX;
-      x += dx; moved += Math.abs(dx);
+      setX(x + dx); moved += Math.abs(dx);
       var dt = Math.max(1, now - lastT); vel = vel * 0.6 + (dx / dt) * 0.4;
       lastX = e.clientX; lastT = now;
     });
-    function end() { if (!dragging) return; dragging = false; car.classList.remove('drag'); vel = Math.max(-3, Math.min(3, vel)); if (performance.now() - lastT > 80) vel = 0; }
+    function end() {
+      if (!dragging) return; dragging = false; car.classList.remove('drag');
+      vel = Math.max(-3, Math.min(3, vel)); if (performance.now() - lastT > 80) vel = 0;
+      if (vel) kick(); else sync();
+    }
     car.addEventListener('pointerup', end); car.addEventListener('pointercancel', end); car.addEventListener('lostpointercapture', end);
     car.addEventListener('click', function (e) { if (moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
     car.addEventListener('dragstart', function (e) { e.preventDefault(); });
-    if (hover) { car.addEventListener('mouseenter', function () { paused = true; }); car.addEventListener('mouseleave', function () { paused = false; }); }
-    if ('IntersectionObserver' in W) new IntersectionObserver(function (es) { inView = es[0].isIntersecting; }).observe(car);
+    if (hover) { car.addEventListener('mouseenter', function () { hovered = true; sync(); }); car.addEventListener('mouseleave', function () { hovered = false; sync(); }); }
+    if ('IntersectionObserver' in W) new IntersectionObserver(function (es) { inView = es[0].isIntersecting; sync(); }).observe(car);
     function step(dir) {
       var card = track.children[0], gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 20;
-      var w = card.getBoundingClientRect().width + gap; vel = 0;
-      tween = { from: x, to: x - dir * w, t0: performance.now(), dur: 700 };
+      var w = card.getBoundingClientRect().width + gap, from = getX(); vel = 0;
+      tween = { from: from, to: from - dir * w, t0: performance.now(), dur: 700 }; kick();
     }
     var pb = D.querySelector('.car-ctrl .prev'), nb = D.querySelector('.car-ctrl .next');
     if (pb) pb.addEventListener('click', function () { step(-1); });

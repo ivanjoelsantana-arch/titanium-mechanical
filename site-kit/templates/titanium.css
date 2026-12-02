@@ -252,11 +252,10 @@ body.ready [data-in]{opacity:1;transform:none}
 .gbadge .big{font-size:44px;font-weight:650;font-stretch:112%;line-height:1;letter-spacing:-.03em}
 .gbadge small{display:block;font-size:13px;color:var(--muted);margin-top:4px}
 .gbadge small u{text-decoration:none;color:var(--ink);border-bottom:1px solid var(--accent)}
-.car{position:relative;margin-top:clamp(44px,7vh,72px);cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.car{position:relative;contain:layout paint;margin-top:clamp(44px,7vh,72px);cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .car.drag{cursor:grabbing}
-.car-track{display:flex;align-items:stretch;gap:20px;width:max-content;padding:10px 0 20px;will-change:transform}
-.car .rv{width:clamp(290px,30vw,410px);background:var(--paper);border-color:transparent;color:var(--paper-ink);box-shadow:0 30px 70px -40px color-mix(in oklch,var(--bg) 95%,transparent);transform:translateZ(0)}
-.car.drag .rv{transform:scale(.985)}
+.car-track{display:flex;align-items:stretch;gap:20px;width:max-content;padding:10px 0 20px;will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.car .rv{width:clamp(290px,30vw,410px);background:var(--paper);border-color:transparent;color:var(--paper-ink);box-shadow:0 24px 40px -30px color-mix(in oklch,var(--bg) 95%,transparent)}
 .car .rv blockquote{color:var(--paper-ink);font-size:16px}
 .car .rv figcaption{border-color:color-mix(in oklch,var(--paper-ink) 12%,transparent)}
 .car .rv figcaption small{color:color-mix(in oklch,var(--paper-ink) 60%,transparent)}
