@@ -192,7 +192,7 @@ export const page = (c) => {
 <!-- ============ BRANDS ============ -->
 <section class="brands" aria-label="Brands we install and service">
   <div class="brands-lbl">Brands we install, service and stand behind</div>
-  <div class="marq"><div class="marq-track">${[0, 1].map((k) => `<div class="marq-set"${k ? ' aria-hidden="true"' : ''}>${c.brands.map((b) => `<img src="assets/brands/mono/${b}" alt="${k ? '' : b.replace(/[-_]/g, ' ').replace(/\.(png|webp|jpg)$/,'').replace(/logo|PNG1/gi,'').trim()}" decoding="async" draggable="false">`).join('')}</div>`).join('')}</div></div>
+  <div class="marq"><div class="marq-track">${[0, 1].map((k) => `<div class="marq-set"${k ? ' aria-hidden="true"' : ''}>${c.brands.map((b) => `<img src="assets/brands/mono/${b}" alt="${k ? '' : b.replace(/[-_]/g, ' ').replace(/\.(png|webp|jpg)$/,'').replace(/logo|PNG1/gi,'').trim()}" width="${c.brandW?.[b] || 80}" height="40" decoding="sync" draggable="false">`).join('')}</div>`).join('')}</div></div>
 </section>
 
 <!-- ============ OBJECTIONS ============ -->

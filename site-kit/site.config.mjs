@@ -191,4 +191,5 @@ export default {
   },
 
   brands: ['Daikin_logo_PNG1.png', 'carrier.png', 'payne.png', 'uponor.png', 'life-breath.png', 'broan.png', 'heat-link.png', 'concept.png', 'logo-hrai.png', 'acc-business.png', 'FinanceIt-Logo.png'],
+  brandW: { 'Daikin_logo_PNG1.png': 64, 'FinanceIt-Logo.png': 80, 'acc-business.png': 109, 'logo-hrai.png': 121 },
 };
