@@ -68,7 +68,12 @@ window.TM_init = function () {
   } else D.querySelectorAll('.obj').forEach(function (o) { o.classList.add('struck'); });
 
   // ---------- scroll-linked motion (GSAP) ----------
-  if (W.gsap && W.ScrollTrigger && !reduce) {
+  // Touch devices (phones, tablets) scroll natively and run scroll-linked JS out of
+  // step with the finger, so the parallax and scrubbed effects stay desktop-only.
+  var touch = matchMedia('(hover: none), (pointer: coarse)').matches;
+  if (touch) D.documentElement.classList.add('touch');
+  if (W.ScrollTrigger) ScrollTrigger.config({ ignoreMobileResize: true });
+  if (W.gsap && W.ScrollTrigger && !reduce && !touch) {
     gsap.registerPlugin(ScrollTrigger);
     gsap.to('.hero-media', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
     gsap.to('.hero-in', { y: -70, autoAlpha: 0.15, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });

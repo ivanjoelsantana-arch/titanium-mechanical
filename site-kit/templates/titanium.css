@@ -438,6 +438,12 @@ footer{padding:clamp(70px,10vh,110px) 0 34px;border-top:1px solid var(--hair);ba
   .car-hint{display:none}
   .gbadge{width:100%}
 }
+/* touch devices: no scroll-linked motion, stable hero height while Safari's toolbar collapses */
+.touch .hero{min-height:100vh;min-height:100lvh}
+.touch .hero-media{inset:0;will-change:auto}
+.touch .team-media{clip-path:none;will-change:auto}
+.touch .team-media img{transform:scale(1.02);will-change:auto}
+.touch .obj-photo img,.touch .areas-photo img{transform:none}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .marq-track{animation:none}
